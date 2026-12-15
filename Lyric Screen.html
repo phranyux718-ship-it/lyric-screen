@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Lyric Screen</title>
+<meta name="claude:search" content="เว็บเล่นเพลงเป็นสกรีนเซฟเวอร์ วางลิงก์จาก YouTube, YouTube Music, Spotify หรือ Apple Music แล้วเล่นพร้อมซับเพลงขนาดใหญ่ เลือกเพลง อัลบั้ม ฟอนต์ และรูปแบบซับได้ คล้ายหน้าจอ lyrics วิดีโอ TikTok พื้นหลังม่วงมืด">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=Sarabun:wght@500;700&family=Kanit:wght@500;700&family=Mali:wght@500;700&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a14;--pur:#7c3aed;--pk:#ec4899;--tx:#f4f0ff;--dim:#9a90b3;--pn:rgba(20,15,32,.82);--f:'Prompt',sans-serif;--fs:34px;--c:#fff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Prompt','Sarabun',sans-serif}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 20% 30%,rgba(124,58,237,.55),transparent 70%),radial-gradient(50% 50% at 85% 75%,rgba(236,72,153,.4),transparent 70%),radial-gradient(40% 40% at 70% 15%,rgba(34,211,238,.18),transparent 70%);animation:dr 24s ease-in-out infinite alternate}
+@keyframes dr{to{transform:scale(1.15) translate(2%,-3%)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+.top,#bar{position:fixed;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;transition:opacity .5s}
+.top{top:env(safe-area-inset-top,0px);justify-content:space-between}
+#bar{bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(transparent,rgba(0,0,0,.6));padding-top:30px}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--pn);font-size:18px;display:grid;place-items:center}
+body.idle .top,body.idle #bar{opacity:0;pointer-events:none}body.idle{cursor:none}
+#now{flex:1;min-width:0}#now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#now span{font-size:13px;color:var(--dim)}
+.ctl{display:flex;gap:8px;align-items:center}
+.ctl button{width:46px;height:46px;border-radius:50%;background:var(--pn);font-size:18px}
+.ctl #pp{width:58px;height:58px;background:linear-gradient(135deg,var(--pur),var(--pk));font-size:22px}
+#lyr{position:fixed;inset:0;overflow:hidden;text-align:center;padding:0 7vw;color:var(--c);font-family:var(--f)}
+#ly{padding:42vh 0}
+.l{font-size:var(--fs);font-weight:700;line-height:1.35;margin:.4em 0;opacity:.25;transition:opacity .4s,transform .4s;transform-origin:center}
+.l.on{opacity:1;transform:scale(1.05)}
+.m-left{text-align:left}.m-left .l{transform-origin:left}
+.m-single .l,.m-stack .l{display:none}.m-single .l.on{display:block}
+.m-stack .l.on,.m-stack .l.p,.m-stack .l.n{display:block}.m-stack .p,.m-stack .n{font-size:.55em;opacity:.3}
+.m-glow .l.on{text-shadow:0 0 18px var(--pk),0 0 44px var(--pur)}
+.plain .l{display:block!important;opacity:.92;transform:none}
+.plain #ly{padding:14vh 0 24vh}.plain{overflow:auto!important}
+#empty{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);padding:20px;pointer-events:none}
+#pl{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:4;border:0;border-radius:14px;background:#000;width:300px;transition:opacity .5s}
+#pl.bg{inset:0;width:100%!important;height:100%!important;border-radius:0;opacity:.22;pointer-events:none;z-index:0}
+body.idle #pl:not(.bg){opacity:.0;pointer-events:none}
+#pl[src=""],#pl:not([src]){display:none}
+.pn{position:fixed;z-index:8;background:var(--pn);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;display:none}
+.pn.open{display:block}
+#side{top:calc(64px + env(safe-area-inset-top,0px));left:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100% - 180px);overflow:auto}
+#set{top:calc(64px + env(safe-area-inset-top,0px));right:12px;width:min(320px,calc(100vw - 24px))}
+#add{inset:auto 12px 12px 12px;max-width:520px;margin:auto;top:8vh;max-height:84vh;overflow:auto;z-index:9}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);font-size:13px}
+.chip.on{background:linear-gradient(135deg,var(--pur),var(--pk))}
+.tr{display:flex;align-items:center;gap:8px;padding:9px 6px;border-radius:10px;cursor:pointer}
+.tr:hover{background:rgba(255,255,255,.07)}.tr.on{background:rgba(124,58,237,.3)}
+.tr .t{flex:1;min-width:0}.tr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.tr small{color:var(--dim)}
+.tr .x{color:var(--dim);padding:6px}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35)}
+textarea{min-height:120px;resize:vertical}
+input[type=color]{width:100%;height:38px;border:0;background:none;padding:0}
+.row{display:flex;gap:8px;margin-top:14px}
+.btn{padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.1);flex:1}
+.btn.p{background:linear-gradient(135deg,var(--pur),var(--pk));font-weight:700}
+.note{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="ib" id="bMenu" aria-label="เปิดรายการเพลง">☰</button>
+  <div style="display:flex;gap:8px"><button class="ib" id="bFull" aria-label="เต็มจอ">⛶</button><button class="ib" id="bSet" aria-label="ตั้งค่าซับ">Aa</button></div>
+</div>
+
+<div id="lyr" class="m-karaoke"><div id="ly"></div></div>
+<div id="empty"><div><div style="font-size:42px">🎧</div><p>ยังไม่มีเพลง<br>กด ☰ แล้วเพิ่มเพลงจากลิงก์ได้เลย</p></div></div>
+<iframe id="pl" title="player" allow="autoplay; encrypted-media; fullscreen"></iframe>
+
+<div id="bar">
+  <div id="now"><b>—</b><span></span></div>
+  <div class="ctl"><button id="bPrev" aria-label="เพลงก่อนหน้า">⏮</button><button id="pp" aria-label="เล่นหรือหยุด">▶</button><button id="bNext" aria-label="เพลงถัดไป">⏭</button></div>
+</div>
+
+<div class="pn" id="side">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="row"><button class="btn p" id="bAdd">+ เพิ่มเพลง</button></div>
+</div>
+
+<div class="pn" id="set">
+  <label for="sFont">ฟอนต์ซับ</label>
+  <select id="sFont"><option>Prompt</option><option>Sarabun</option><option>Kanit</option><option>Mali</option><option>Playfair Display</option><option>Space Grotesk</option></select>
+  <label for="sMode">รูปแบบซับ</label>
+  <select id="sMode">
+    <option value="karaoke">เลื่อนทั้งเพลง (ไฮไลต์บรรทัดที่ร้อง)</option>
+    <option value="left">เลื่อนชิดซ้าย</option>
+    <option value="stack">3 บรรทัด (ก่อน/ตอนนี้/ถัดไป)</option>
+    <option value="single">ทีละบรรทัด</option>
+    <option value="glow">เรืองแสง</option>
+  </select>
+  <label for="sSize">ขนาดตัวอักษร</label>
+  <input type="range" id="sSize" min="18" max="90" value="34" style="width:100%">
+  <label for="sCol">สีตัวอักษร</label>
+  <input type="color" id="sCol" value="#ffffff">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sBg"> ใช้วิดีโอ YouTube เป็นพื้นหลัง</label>
+</div>
+
+<div class="pn" id="add">
+  <label for="fUrl">ลิงก์เพลง (YouTube, YouTube Music, Spotify, Apple Music)</label>
+  <input type="text" id="fUrl" placeholder="https://...">
+  <label for="fTitle">ชื่อเพลง</label><input type="text" id="fTitle">
+  <label for="fArt">ศิลปิน</label><input type="text" id="fArt">
+  <label for="fAlb">อัลบั้ม</label><input type="text" id="fAlb" placeholder="เว้นว่างได้">
+  <label for="fLy">เนื้อเพลง (วางแบบมีเวลา [01:23.45] จะวิ่งตามเพลง หรือวางข้อความธรรมดาก็ได้)</label>
+  <textarea id="fLy"></textarea>
+  <div class="note" id="fErr"></div>
+  <div class="row"><button class="btn" id="fNo">ยกเลิก</button><button class="btn p" id="fOk">บันทึก</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const pl=$('#pl'),lyr=$('#lyr'),ly=$('#ly');
+let S={tracks:[],album:'',cur:-1,set:{font:'Prompt',mode:'karaoke',size:34,color:'#ffffff',bgv:false}};
+try{const r=localStorage.getItem('lyricscreen');if(r){const o=JSON.parse(r);S.tracks=o.tracks||[];S.set=Object.assign(S.set,o.set||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem('lyricscreen',JSON.stringify({tracks:S.tracks,set:S.set}))}catch(e){}};
+let L=[],timed=false,idx=-1,t=0,playing=false,cur=null;
+
+function parse(u){u=u.trim();let m;
+ if(/youtu/.test(u)){
+  if(m=u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/))return{k:'yt',src:'https://www.youtube.com/embed/'+m[1]+'?enablejsapi=1&autoplay=1&playsinline=1&rel=0'};
+  if(m=u.match(/[?&]list=([\w-]+)/))return{k:'yt',src:'https://www.youtube.com/embed/videoseries?list='+m[1]+'&enablejsapi=1&autoplay=1&playsinline=1'};
+ }
+ if(m=u.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show)\/(\w+)/))return{k:'sp',tp:m[1],src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?theme=0'};
+ if(m=u.match(/music\.apple\.com\/(.+)/))return{k:'ap',tp:/[?&]i=/.test(u)||/\/song\//.test(u)?'song':'album',src:'https://embed.music.apple.com/'+m[1]};
+ return null}
+
+const vis=()=>S.tracks.map((x,i)=>i).filter(i=>!S.album||S.tracks[i].album===S.album);
+function renderList(){
+ const al=[...new Set(S.tracks.map(x=>x.album).filter(Boolean))];
+ const ch=$('#chips');ch.innerHTML='';
+ ['',...al].forEach(a=>{const b=document.createElement('button');b.className='chip'+(S.album===a?' on':'');b.textContent=a||'ทุกเพลง';b.onclick=()=>{S.album=a;renderList()};ch.appendChild(b)});
+ const lst=$('#list');lst.innerHTML='';
+ vis().forEach(i=>{const x=S.tracks[i];const d=document.createElement('div');d.className='tr'+(i===S.cur?' on':'');
+  const tt=document.createElement('div');tt.className='t';const b=document.createElement('b');b.textContent=x.title;const s=document.createElement('small');s.textContent=[x.artist,x.album].filter(Boolean).join(' • ')||labelK(x);tt.append(b,s);
+  const del=document.createElement('button');del.className='x';del.textContent='✕';del.setAttribute('aria-label','ลบเพลง');
+  del.onclick=e=>{e.stopPropagation();S.tracks.splice(i,1);if(S.cur===i){S.cur=-1;pl.removeAttribute('src');setLy('');setNow()}else if(S.cur>i)S.cur--;save();renderList()};
+  d.append(tt,del);d.onclick=()=>{play(i);$('#side').classList.remove('open')};lst.appendChild(d)});
+ $('#empty').style.display=S.tracks.length&&S.cur>=0?'none':'grid';
+}
+const labelK=x=>({yt:'YouTube',sp:'Spotify',ap:'Apple Music'}[x.k]);
+function setNow(){const x=S.tracks[S.cur];$('#now b').textContent=x?x.title:'—';$('#now span').textContent=x?[x.artist,x.album].filter(Boolean).join(' • '):'';$('#pp').textContent=playing?'⏸':'▶'}
+
+function setLy(txt){
+ L=[];(txt||'').split(/\r?\n/).forEach(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+  if(m)L.push({t:+m[1]*60+ +m[2],x:m[3]});else if(l.trim()&&!/^\[[a-z]+:/i.test(l))L.push({t:null,x:l.trim()})});
+ timed=L.some(o=>o.t!==null);ly.innerHTML='';
+ L.forEach(o=>{const d=document.createElement('div');d.className='l';d.textContent=o.x||'♪';ly.appendChild(d)});
+ idx=-1;lyr.scrollTop=0;applySet()}
+function sync(sec){if(!timed)return;let n=-1;for(let i=0;i<L.length;i++){if(L[i].t!==null&&L[i].t<=sec)n=i;else if(L[i].t!==null)break}
+ if(n===idx)return;idx=n;const c=ly.children;
+ for(let i=0;i<c.length;i++){c[i].classList.toggle('on',i===n);c[i].classList.toggle('p',i===n-1);c[i].classList.toggle('n',i===n+1)}
+ const el=c[n];if(el)lyr.scrollTo({top:el.offsetTop-lyr.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}
+
+function play(i){const x=S.tracks[i];if(!x)return;S.cur=i;cur=x;t=0;idx=-1;playing=false;
+ pl.className='';pl.style.height=x.k==='yt'?'169px':x.k==='sp'?(x.tp==='track'||x.tp==='episode'?'152px':'352px'):(x.tp==='song'?'175px':'450px');
+ pl.src=x.src;setLy(x.ly);setNow();renderList();applySet()}
+function step(d){const v=vis();if(!v.length)return;const p=v.indexOf(S.cur);play(v[(p+d+v.length)%v.length])}
+const yc=f=>{try{pl.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')}catch(e){}};
+function toggle(){if(!cur)return;
+ if(cur.k==='yt'){yc(playing?'pauseVideo':'playVideo');playing=!playing}
+ else if(cur.k==='sp'){try{pl.contentWindow.postMessage({command:'toggle'},'*')}catch(e){}playing=!playing}
+ else{playing=!playing}
+ setNow()}
+pl.addEventListener('load',()=>{if(cur&&cur.k==='yt'){const h=()=>{try{pl.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}};h();setTimeout(h,700);setTimeout(h,2000)}});
+addEventListener('message',e=>{if(!/youtube/.test(e.origin))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}if(!d)return;
+ const st=v=>{if(v===1){playing=true;setNow()}else if(v===2){playing=false;setNow()}else if(v===0){playing=false;step(1)}};
+ if(d.event==='infoDelivery'&&d.info){if(d.info.currentTime!=null){t=d.info.currentTime;sync(t)}if(d.info.playerState!=null)st(d.info.playerState)}
+ if(d.event==='onStateChange')st(d.info)});
+setInterval(()=>{if(cur&&cur.k!=='yt'&&playing){t+=.25;sync(t)}},250);
+
+function applySet(){const s=S.set,r=document.documentElement.style;
+ r.setProperty('--f',"'"+s.font+"','Sarabun',sans-serif");r.setProperty('--fs',s.size+'px');r.setProperty('--c',s.color);
+ lyr.className='m-'+s.mode+(timed?'':' plain');
+ if(cur&&cur.k==='yt')pl.classList.toggle('bg',!!s.bgv);else pl.classList.remove('bg');
+ $('#sFont').value=s.font;$('#sMode').value=s.mode;$('#sSize').value=s.size;$('#sCol').value=s.color;$('#sBg').checked=!!s.bgv}
+[['#sFont','font'],['#sMode','mode'],['#sCol','color']].forEach(([id,k])=>$(id).oninput=e=>{S.set[k]=e.target.value;applySet();save();idx=-1;sync(t)});
+$('#sSize').oninput=e=>{S.set.size=+e.target.value;applySet();save()};
+$('#sBg').onchange=e=>{S.set.bgv=e.target.checked;applySet();save()};
+
+const tog=id=>{const el=$(id),o=el.classList.contains('open');document.querySelectorAll('.pn').forEach(p=>p.classList.remove('open'));if(!o)el.classList.add('open')};
+$('#bMenu').onclick=()=>tog('#side');$('#bSet').onclick=()=>tog('#set');
+$('#bAdd').onclick=()=>{$('#fErr').textContent='';tog('#add')};$('#fNo').onclick=()=>$('#add').classList.remove('open');
+$('#bPrev').onclick=()=>step(-1);$('#bNext').onclick=()=>step(1);$('#pp').onclick=toggle;
+$('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#fOk').onclick=()=>{const p=parse($('#fUrl').value);if(!p){$('#fErr').textContent='ลิงก์นี้ใช้ไม่ได้ ลองวางลิงก์เพลงจาก YouTube, Spotify หรือ Apple Music';return}
+ const title=$('#fTitle').value.trim()||'ไม่มีชื่อเพลง';
+ S.tracks.push({k:p.k,tp:p.tp,src:p.src,title,artist:$('#fArt').value.trim(),album:$('#fAlb').value.trim(),ly:$('#fLy').value});
+ ['#fUrl','#fTitle','#fArt','#fAlb','#fLy'].forEach(i=>$(i).value='');save();$('#add').classList.remove('open');renderList();play(S.tracks.length-1)};
+
+let idleT;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(!document.querySelector('.pn.open'))document.body.classList.add('idle')},4000)};
+['mousemove','touchstart','keydown','click'].forEach(e=>addEventListener(e,wake,{passive:true}));wake();
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+applySet();renderList();setNow();
+</script>
+</body>
+</html>
